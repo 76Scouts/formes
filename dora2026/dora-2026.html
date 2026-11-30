@@ -187,6 +187,32 @@ button.kat[disabled] .onoma{color:var(--sbhsto)}
 #koumpi-kratisis{display:none;position:fixed;left:14px;right:14px;bottom:14px;z-index:5;border:0;border-radius:14px;padding:15px;font:800 1.05rem "Commissioner",sans-serif;background:var(--kitrino);color:#0E2F57;box-shadow:0 8px 24px rgba(14,47,87,.35);cursor:pointer}
 @media(max-width:719px){#koumpi-kratisis.fainetai{display:block}body{padding-bottom:76px}}
 .doro-kef{filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+/* ---------- Αδέρφια (30/11): έξι αναδιπλούμενες κάρτες — δεν αγγίζει τις κάρτες του Δημοτικού ---------- */
+.aderfia{margin-top:26px}
+.aderfia>h3{margin:14px 0 4px;font-size:1.05rem;font-weight:800;color:var(--vathy-mple);display:flex;align-items:center;gap:8px}
+.aderfia>h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--kitrino);box-shadow:0 0 0 2px var(--prasino)}
+.aderfia>.vohtheia{margin:0 0 6px}
+.ad-fylo h4{margin:12px 0 8px;font-size:.98rem;font-weight:800;color:var(--vathy-mple)}
+.ad-kartes{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.ad-kartes{grid-template-columns:repeat(3,1fr);align-items:start}}
+.ad-karta{box-sizing:border-box;background:var(--karta);border:2px solid var(--grammi);border-radius:12px}
+.ad-karta>summary,.ad-karta>.ad-kef{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;line-height:1.25}
+.ad-karta>summary{cursor:pointer}
+.ad-karta>summary::-webkit-details-marker{display:none}
+.ad-karta>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2.5px solid var(--prasino);border-bottom:2.5px solid var(--prasino);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .15s}
+.ad-karta[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.ad-karta>summary:focus-visible{outline:2px solid var(--prasino);outline-offset:2px;border-radius:10px}
+.ad-karta[open]{border-color:var(--prasino)}
+.ad-titlos{flex:1;min-width:0}
+.ad-karta .xapi{flex:none;font-size:.8rem;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--kitrino);color:#0E2F57}
+.ad-karta.gemati .xapi{background:#e6edf6;color:var(--sbhsto)}
+.ad-karta.adeia{opacity:.6}
+.ad-grammes{display:grid;gap:6px;padding:0 10px 12px}
+button.ad-ilikia{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border-radius:9px;background:#f1f5fb;border:1px solid var(--grammi);cursor:pointer;font-weight:600}
+button.ad-ilikia:hover:not([disabled]),button.ad-ilikia:focus-visible{border-color:var(--prasino);outline:2px solid var(--prasino);outline-offset:1px}
+button.ad-ilikia .pame{flex:none;font-size:.8rem;font-weight:800;color:var(--prasino)}
+button.ad-ilikia[disabled]{cursor:not-allowed;opacity:.6}
+button.ad-ilikia[disabled] .pame{color:var(--sbhsto)}
 </style>
 </head>
 <body>
@@ -468,6 +494,8 @@ button.kat[disabled] .onoma{color:var(--sbhsto)}
     metritis(kat);
     plegma.innerHTML = "";
     var omades = { "Αγόρι": [], "Κορίτσι": [], "άλλα": [] };
+    var aderfia = [];   // «Αδέρφια · Φύλο · Ομάδα · ηλικία» → δική τους ενότητα· οι υπόλοιπες ακριβώς όπως πριν
+    kat = kat.filter(function(c){ var x = aderfiaAnalyse(c); if (x) { aderfia.push({ c: c, a: x }); return false; } return true; });
     kat.forEach(function(c){ var a = analyse(c); (a ? omades[a.fylo] : omades["άλλα"]).push({ c: c, a: a }); });
     var grid = document.createElement("div"); grid.className = "omades";
     [["Αγόρι", "Αγόρια"], ["Κορίτσι", "Κορίτσια"], ["άλλα", "Άλλες ετικέτες"]].forEach(function(g){
@@ -478,6 +506,67 @@ button.kat[disabled] .onoma{color:var(--sbhsto)}
       grid.appendChild(col);
     });
     plegma.appendChild(grid);
+    if (aderfia.length) plegma.appendChild(aderfiaEnotita(aderfia));
+  }
+
+  /* ---------- Αδέρφια (30/11) ---------- */
+  var AD_OMADES = ["Βρέφη & νήπια", "Δημοτικό", "Γυμνάσιο+"];
+  function aderfiaAnalyse(c){      // «Αδέρφια · Αγόρι · Γυμνάσιο+ · 14 ετών» → φύλο, ομάδα, ηλικία (η κατηγορία μένει ΑΥΤΟΥΣΙΑ για το dora-claim)
+    var p = String(c.category).split(/\s*·\s*/);
+    if (p.length < 4 || p[0] !== "Αδέρφια") return null;
+    return { fylo: p[1], omada: p[2], ilikia: p.slice(3).join(" · ") };
+  }
+  function fyloTitlos(f){ return /^Αγόρ/.test(f) ? "Αγόρια" : /^Κορίτσ/.test(f) ? "Κορίτσια" : f; }
+  function ilikiaMines(s){          // για ταξινόμηση: «18 μηνών» < «2 ετών» < «14 ετών»
+    var m = /(\d+(?:[.,]\d+)?)\s*(μην|μήν|ετ|έτ|χρ)/i.exec(String(s));
+    if (!m) return 1e6;
+    var n = parseFloat(m[1].replace(",", "."));
+    return /^μ/i.test(m[2]) ? n : n * 12;
+  }
+  function eleutheres(n){ return n + (n === 1 ? " ελεύθερη" : " ελεύθερες"); }
+  function aderfiaKarta(omada, lista){
+    var free = lista.reduce(function(s, x){ return s + Number(x.c.free); }, 0);
+    if (!lista.length){
+      var d0 = document.createElement("div"); d0.className = "ad-karta adeia";
+      d0.innerHTML = '<div class="ad-kef"><span class="ad-titlos"></span><span class="xapi">—</span></div>';
+      d0.querySelector(".ad-titlos").textContent = omada;
+      return d0;
+    }
+    var d = document.createElement("details"); d.className = "ad-karta" + (free ? "" : " gemati");
+    d.innerHTML = '<summary><span class="ad-titlos"></span><span class="xapi"></span></summary><div class="ad-grammes"></div>';
+    d.querySelector(".ad-titlos").textContent = omada;
+    d.querySelector(".xapi").textContent = free ? eleutheres(free) : "ολοκληρώθηκε";
+    var gr = d.querySelector(".ad-grammes");
+    lista.slice().sort(function(a, b){ return ilikiaMines(a.a.ilikia) - ilikiaMines(b.a.ilikia) || a.a.ilikia.localeCompare(b.a.ilikia, "el"); })
+      .forEach(function(x){
+        var f = Number(x.c.free), b = document.createElement("button");
+        b.type = "button"; b.className = "ad-ilikia";
+        b.innerHTML = '<span class="ad-ilik"></span><span class="pame"></span>';
+        b.querySelector(".ad-ilik").textContent = x.a.ilikia + (f > 1 ? " ×" + f : "");
+        b.querySelector(".pame").textContent = f ? "Διάλεξε" : "ολοκληρώθηκε";
+        b.setAttribute("aria-label", x.c.category + (f ? ", απομένουν " + f : ", ολοκληρώθηκε"));
+        if (f) b.addEventListener("click", function(){ anoikseForma(x.c); }); else b.disabled = true;
+        gr.appendChild(b);
+      });
+    return d;
+  }
+  function aderfiaEnotita(lista){
+    var sec = document.createElement("section"); sec.className = "aderfia"; sec.setAttribute("aria-labelledby", "aderfia-t");
+    sec.innerHTML = '<h3 id="aderfia-t">Αδέρφια</h3><p class="vohtheia">Αδέρφια των παιδιών που ήδη στηρίζουμε, από τις ίδιες οικογένειες.</p>';
+    var fyla = {}, seira = ["Αγόρια", "Κορίτσια"];
+    lista.forEach(function(x){
+      var f = fyloTitlos(x.a.fylo);
+      if (seira.indexOf(f) < 0) seira.push(f);
+      fyla[f] = fyla[f] || {}; (fyla[f][x.a.omada] = fyla[f][x.a.omada] || []).push(x);
+    });
+    seira.forEach(function(f){
+      var om = fyla[f] || {}, col = document.createElement("div"); col.className = "ad-fylo";
+      col.innerHTML = '<h4></h4><div class="ad-kartes"></div>'; col.querySelector("h4").textContent = f;
+      var onomata = AD_OMADES.concat(Object.keys(om).filter(function(k){ return AD_OMADES.indexOf(k) < 0; }));
+      onomata.forEach(function(o){ col.querySelector(".ad-kartes").appendChild(aderfiaKarta(o, om[o] || [])); });
+      sec.appendChild(col);
+    });
+    return sec;
   }
 
   function anoikseForma(c){
