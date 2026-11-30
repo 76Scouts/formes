@@ -14,6 +14,23 @@
      στέλνουμε πίσω στην υποβολή. Δεν εμφανίζεται πουθενά, δεν αποθηκεύεται. Χωρίς ora (π.χ. χωρίς δίκτυο) δεν στέλνουμε τίποτα. */
   var ORA = null;
   function kratiseOra(j) { if (j && typeof j.ora === 'string' && j.ora) ORA = j.ora; }
+  /* v2 (30/11/2026, πύλη · forms-submit v10b): ΕΝΑ τυχαίο κλειδί ανά άνοιγμα σελίδας («_kleidi», UUID v4), ίδιο σε κάθε
+     ξαναπάτημα «Υποβολή» — ο σέρβερ κρατά τη δήλωση ΜΙΑ φορά (διπλό κλικ). Μόνο στη μνήμη· δεν αποθηκεύεται, δεν εμφανίζεται. */
+  var KLEIDI = (function () {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* συνέχεια */ }
+    try {
+      var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+      var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+      return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+    } catch (e) { return null; }
+  })();
+  /* v2: ο ορισμός και τα παγωμένα κείμενα από τον σέρβερ (GET ?orismos=1). Τα κείμενα έρχονται είτε δίπλα είτε μέσα στον ορισμό. */
+  function paroOrismo(d) {
+    if (!(d && d.orismos && d.orismos.selides && d.ekdosi != null)) return false;
+    F.selides = d.orismos.selides; F.ekdosi = d.ekdosi; F.enimerosi = d.orismos.enimerosi; F.oroi = d.orismos.oroi;
+    F.keimena = d.keimena || d.orismos.keimena;
+    return true;
+  }
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag), k;
@@ -150,8 +167,7 @@
       .then(function (d) {
         kratiseOra(d);
         if (d && d.anoikti === false) return kleisto();
-        if (d && d.orismos && d.orismos.selides && d.ekdosi != null) { F.selides = d.orismos.selides; F.ekdosi = d.ekdosi; F.enimerosi = d.orismos.enimerosi; F.oroi = d.orismos.oroi; F.keimena = d.keimena; }
-        else if (j.ekdosi != null) F.ekdosi = j.ekdosi;
+        if (!paroOrismo(d) && j.ekdosi != null) F.ekdosi = j.ekdosi;
         telos();
       })
       .catch(function () { if (j.ekdosi != null) F.ekdosi = j.ekdosi; telos(); });
@@ -191,7 +207,7 @@
       var v = String(times[p.key] == null ? '' : times[p.key]).trim(); if (v) ap[p.key] = v;
       if (p.epivevaiosi && times[p.key + '__2']) ap[p.key + '__2'] = String(times[p.key + '__2']).trim(); }); });
     fetch(API + '?' + PERIOXI, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(Object.assign(F.ekdosi != null ? { forma: F.slug, ekdosi: F.ekdosi, apantiseis: ap, istoselida: hp ? hp.value : '' }
+      body: JSON.stringify(Object.assign(F.ekdosi != null ? { forma: F.slug, ekdosi: F.ekdosi, apantiseis: ap, istoselida: hp ? hp.value : '', _kleidi: KLEIDI }
         : { forma: F.slug, apantiseis: ap, istoselida: hp ? hp.value : '' }, ORA ? { ora: ORA } : {})) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
@@ -200,6 +216,7 @@
           /* η φόρμα ΚΡΥΒΕΤΑΙ: να μην υποβληθεί δεύτερη φορά */
           root.innerHTML = '';
           root.appendChild(el('div', { cls: 'f-efxaristo', role: 'status', text: F.efxaristo || 'Σας ευχαριστούμε. Η υποβολή σας καταχωρίστηκε.' }));
+          if (typeof x.j.arithmos === 'string' && x.j.arithmos) root.appendChild(el('p', { cls: 'f-arithmos', text: 'Αριθμός δήλωσης: ' + x.j.arithmos }));
           window.scrollTo(0, 0);
         } else if (x.j && x.j.kleisti) kleisto();
         else if (x.j && x.j.nea_ekdosi) neaEkdosi(x.j);
@@ -210,6 +227,11 @@
 
   zografise();
   /* Έκλεισε στο μεταξύ; Ρωτάμε τον σέρβερ (δεν στέλνεται κανένα στοιχείο). */
-  fetch(API + '?f=' + encodeURIComponent(F.slug) + '&' + PERIOXI).then(function (r) { return r.json(); })
-    .then(function (j) { kratiseOra(j); if (j && j.anoikti === false) kleisto(); }).catch(function () {});
+  /* v2: φέρνουμε και τον ορισμό με τα παγωμένα κείμενα — χωρίς αυτά η «Υποβολή» μένει κλειδωμένη. */
+  fetch(API + '?f=' + encodeURIComponent(F.slug) + (v2() ? '&orismos=1' : '') + '&' + PERIOXI).then(function (r) { return r.json(); })
+    .then(function (j) {
+      kratiseOra(j);
+      if (j && j.anoikti === false) return kleisto();
+      if (v2() && paroOrismo(j)) { if (sel > F.selides.length - 1) sel = 0; zografise(); }
+    }).catch(function () {});
 })();
