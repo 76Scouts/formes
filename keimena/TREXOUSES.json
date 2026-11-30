@@ -1,6 +1,6 @@
 {
   "_simeiosi": "Τρέχουσες εκδόσεις παγωμένων κειμένων (CDPS-76/6/16). Γράφει το CDPS· το ανεβάζει αυτούσιο το «e76 · Φόρμες & πληρωμές» στο formes/keimena/TREXOUSES.json. Καμία τιμή εδώ δεν είναι προσωπικό δεδομένο. Πεδίο «apo» = ημερομηνία ισχύος της τρέχουσας έκδοσης (ΕΕΕΕ-ΜΜ-ΗΗ, ώρα Κύπρου)· από αυτήν μετρούν οι προθεσμίες αλλαγής (π.χ. 7 ημέρες σε νέα Μ των όρων), όχι από το «_ekdosi_arxeiou».",
-  "_ekdosi_arxeiou": "2026-11-30",
+  "_ekdosi_arxeiou": "2026-12-01",
   "kodikoi": {
     "OROI-PLIROMIS": {
       "trexousa": "v2.0",
@@ -27,9 +27,9 @@
       "energo": false
     },
     "ENIM-secret-santa-2026": {
-      "trexousa": "v1.1",
+      "trexousa": "v1.2",
       "energo": true,
-      "sha256": "9959f038bd2f90541c674a84417dc3ff026f1bdf9ed46dfd34890c9ac2a22511",
+      "sha256": "ccdc0a5b50255295a502731f1e6daa6607ab37753dc59f5a31c71aa2836cf516",
       "apo": "2026-11-30"
     }
   },
@@ -37,6 +37,7 @@
     "OROI-PLIROMIS/v1.0": "1c788f3dde0f1028de4f2424bfb85f7ca0c7709514b078aa92c22ef74879437b",
     "ENIM-dora2026/v1.0": "4ceb811e7abc83f906134b4219014e344c05d1ff87cf137d7052e3ca79f12a96",
     "SYN-IATRIKA/v1.0": "58d8a9c0f5870028e1e6df5c24f140ef0144e9a6725ef5484ab7108666c3432d",
-    "ENIM-secret-santa-2026/v1.0": "76bab9437ddd16fbd72fa1a70af8ed61393c7b4bb162409e1c3d9a3433ce8bea"
+    "ENIM-secret-santa-2026/v1.0": "76bab9437ddd16fbd72fa1a70af8ed61393c7b4bb162409e1c3d9a3433ce8bea",
+    "ENIM-secret-santa-2026/v1.1": "9959f038bd2f90541c674a84417dc3ff026f1bdf9ed46dfd34890c9ac2a22511"
   }
 }
