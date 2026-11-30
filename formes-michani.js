@@ -199,7 +199,19 @@
       if (!kod) return;
       /* 1/12: ανά γραμμή — «# τίτλος» γίνεται επικεφαλίδα ακόμη κι αν ακολουθεί κείμενο χωρίς κενή γραμμή·
          γραμμή μέσα σε _…_ χάνει τις κάτω παύλες· οι υπόλοιπες γραμμές του ίδιου μπλοκ μένουν μία παράγραφος. */
-      keimenoToy(kod).split(/\n{2,}/).forEach(function (blk) {
+      /* 1/12 (Α.Σ.): ο αναγνώστης βλέπει ΜΟΝΟ το σώμα της ενημέρωσης — όχι τη γραμμή «# ΚΩΔΙΚΟΣ vΧ.Υ», όχι τη γραμμή
+         ταυτότητας «_… παγωμένο κείμενο …_», όχι την προδιαγραφή «**Τετραγωνάκι(α)** …» (είναι για όσους χτίζουν τη φόρμα:
+         τα τικ τα δείχνει ήδη η φόρμα). Το αρχείο μένει αυτούσιο· αλλάζει μόνο τι εμφανίζεται. */
+      var kath = [], stamata = false;
+      keimenoToy(kod).split('\n').forEach(function (l) {
+        if (stamata) return;
+        var t = l.replace(/^\s+|\s+$/g, '');
+        if (/^\*\*Τετραγωνάκι/.test(t)) { stamata = true; return; }
+        if (/^#+\s*(ENIM|OROI|SYN)-\S*\s+v\d+\.\d+$/.test(t)) return;
+        if (/^_.*παγωμένο κείμενο.*_$/.test(t)) return;
+        kath.push(l);
+      });
+      kath.join('\n').replace(/^\s+/, '').split(/\n{2,}/).forEach(function (blk) {
         var par = [];
         function klise() { if (par.length) { box.appendChild(grammi(par.join(' '))); par = []; } }
         blk.split('\n').forEach(function (l) {
