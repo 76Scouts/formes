@@ -182,6 +182,13 @@
     return k && k.kodikos === kod && typeof k.keimeno === 'string' && k.keimeno ? k.keimeno : null;
   }
   function katharaKeimena() { return !!F.enimerosi && !!keimenoToy(F.enimerosi) && (!F.oroi || !!keimenoToy(F.oroi)); }
+  /* 1/12: το παγωμένο κείμενο είναι markdown — **έντονα** γίνονται <strong>, ΠΟΤΕ HTML από το κείμενο (μόνο textContent). */
+  function grammi(txt) {
+    var p = el('p'), m, re = /\*\*([^*]+)\*\*/g, i = 0;
+    while ((m = re.exec(txt))) { if (m.index > i) p.appendChild(document.createTextNode(txt.slice(i, m.index))); p.appendChild(el('strong', { text: m[1] })); i = re.lastIndex; }
+    if (i < txt.length) p.appendChild(document.createTextNode(txt.slice(i)));
+    return p;
+  }
   function fortoseKeimeno(box) {
     box.textContent = '';
     if (!katharaKeimena()) {
@@ -192,8 +199,8 @@
       if (!kod) return;
       keimenoToy(kod).split(/\n{2,}/).forEach(function (blk) {
         blk = blk.replace(/^\s+|\s+$/g, ''); if (!blk) return;
-        if (/^#/.test(blk)) box.appendChild(el('h3', { text: blk.replace(/^#+\s*/, '') }));
-        else box.appendChild(el('p', { text: blk.replace(/^_(.*)_$/s, '$1') }));
+        if (/^#/.test(blk)) box.appendChild(el('h3', { text: blk.replace(/^#+\s*/, '').replace(/\*\*/g, '') }));
+        else box.appendChild(grammi(blk.replace(/^_(.*)_$/s, '$1')));
       });
     });
   }
