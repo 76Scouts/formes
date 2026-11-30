@@ -197,10 +197,17 @@
     }
     [F.enimerosi, F.oroi].forEach(function (kod) {
       if (!kod) return;
+      /* 1/12: ανά γραμμή — «# τίτλος» γίνεται επικεφαλίδα ακόμη κι αν ακολουθεί κείμενο χωρίς κενή γραμμή·
+         γραμμή μέσα σε _…_ χάνει τις κάτω παύλες· οι υπόλοιπες γραμμές του ίδιου μπλοκ μένουν μία παράγραφος. */
       keimenoToy(kod).split(/\n{2,}/).forEach(function (blk) {
-        blk = blk.replace(/^\s+|\s+$/g, ''); if (!blk) return;
-        if (/^#/.test(blk)) box.appendChild(el('h3', { text: blk.replace(/^#+\s*/, '').replace(/\*\*/g, '') }));
-        else box.appendChild(grammi(blk.replace(/^_(.*)_$/s, '$1')));
+        var par = [];
+        function klise() { if (par.length) { box.appendChild(grammi(par.join(' '))); par = []; } }
+        blk.split('\n').forEach(function (l) {
+          l = l.replace(/^\s+|\s+$/g, ''); if (!l) return;
+          if (/^#/.test(l)) { klise(); box.appendChild(el('h3', { text: l.replace(/^#+\s*/, '').replace(/\*\*/g, '') })); }
+          else par.push(l.replace(/^_(.*)_$/, '$1'));
+        });
+        klise();
       });
     });
   }
