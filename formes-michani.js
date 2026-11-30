@@ -10,6 +10,10 @@
   var root = document.getElementById('forma');
   if (!F || !root) return;
   var sel = 0, times = {}, stelnei = false;
+  /* CDPS-76/6/20: ο σέρβερ δίνει σε κάθε GET μια υπογεγραμμένη «ώρα ανοίγματος» (ora). Την κρατάμε στη μνήμη και την
+     στέλνουμε πίσω στην υποβολή. Δεν εμφανίζεται πουθενά, δεν αποθηκεύεται. Χωρίς ora (π.χ. χωρίς δίκτυο) δεν στέλνουμε τίποτα. */
+  var ORA = null;
+  function kratiseOra(j) { if (j && typeof j.ora === 'string' && j.ora) ORA = j.ora; }
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag), k;
@@ -42,6 +46,14 @@
       inp.value = times[p.key] || '';
       inp.addEventListener('input', function () { set(inp.value); });
       box.appendChild(lab); box.appendChild(inp);
+      if (p.typos === 'email' && p.epivevaiosi) {   /* email δύο φορές: ίδιος κανόνας με τον σέρβερ (orismos.ts · epivevaiosi) */
+        var id2 = id + '__2', k2 = p.key + '__2';
+        var inp2 = el('input', { id: id2, type: 'email', maxlength: p.max || 200, autocomplete: 'off' });
+        inp2.value = times[k2] || '';
+        inp2.addEventListener('input', function () { times[k2] = inp2.value; set(times[p.key]); });
+        box.appendChild(el('label', { for: id2, text: 'Ξαναγράψτε το email για επιβεβαίωση' + (p.ypoxreotiko ? ' *' : '') }));
+        box.appendChild(inp2);
+      }
     } else if (p.typos === 'keimeno_makry') {
       inp = el('textarea', { id: id, rows: 4, maxlength: p.max || 1000 });
       inp.value = times[p.key] || '';
@@ -75,7 +87,9 @@
   function lathos(p) {
     var v = String(times[p.key] == null ? '' : times[p.key]).trim();
     if (!v) return p.ypoxreotiko ? 'Το πεδίο είναι υποχρεωτικό.' : '';
+    if ((p.typos === 'keimeno' || p.typos === 'keimeno_makry') && p.min && v.length < p.min) return 'Γράψτε τουλάχιστον ' + p.min + ' χαρακτήρες.';
     if (p.typos === 'email' && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(v)) return 'Το email δεν φαίνεται σωστό.';
+    if (p.typos === 'email' && p.epivevaiosi && String(times[p.key + '__2'] == null ? '' : times[p.key + '__2']).trim().toLowerCase() !== v.toLowerCase()) return 'Τα δύο email δεν ταιριάζουν.';
     if (p.typos === 'tilefono' && !/^\+?[\d\s-]{8,20}$/.test(v)) return 'Το τηλέφωνο δεν φαίνεται σωστό.';
     return '';
   }
@@ -93,7 +107,7 @@
 
   function zografise(minima) {
     root.innerHTML = '';
-    var S = F.selides[sel], N = F.selides.length;
+    var S = F.selides[sel], N = F.selides.length, enim = null;
     if (N > 1) {
       root.appendChild(el('div', { cls: 'f-mpara', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': N,
         'aria-valuenow': sel + 1 }, [el('span', { style: 'width:' + Math.round(100 * (sel + 1) / N) + '%' })]));
@@ -103,7 +117,8 @@
     root.appendChild(el('h2', { text: S.titlos }));
     S.pedia.forEach(function (p) { root.appendChild(pedio(p)); });
     if (sel === N - 1) {
-      if (F.enimerosi) root.appendChild(el('p', { cls: 'f-enimerosi', text: F.enimerosi }));
+      if (F.enimerosi && !v2()) root.appendChild(el('p', { cls: 'f-enimerosi', text: F.enimerosi }));   /* παλιές (v1) φόρμες: όπως ήταν */
+      if (v2()) { enim = el('div', { cls: 'f-enimerosi' }); root.appendChild(enim); fortoseKeimeno(enim); }
       /* πεδίο-παγίδα: κρυφό για ανθρώπους */
       var hp = el('div', { cls: 'f-ist', 'aria-hidden': 'true' },
         [el('label', { for: 'istoselida', text: 'Ιστοσελίδα' }), el('input', { id: 'istoselida', type: 'text', tabindex: '-1', autocomplete: 'off' })]);
@@ -117,6 +132,7 @@
       nav.appendChild(piso);
     }
     var b = el('button', { type: 'button', cls: 'f-epomeno', text: sel === N - 1 ? 'Υποβολή' : 'Επόμενο' });
+    if (v2() && !katharaKeimena()) b.disabled = true;   /* v2 χωρίς κωδικό ή χωρίς φορτωμένο κείμενο ενημέρωσης: ποτέ «Υποβολή» */   /* όχι «Υποβολή» χωρίς τα παγωμένα κείμενα */
     b.addEventListener('click', function () {
       if (!elegxosSelidas()) return;
       if (sel < N - 1) { sel++; zografise(); window.scrollTo(0, 0); } else steile(b);
@@ -125,14 +141,58 @@
     root.appendChild(nav);
   }
 
+  /* Ξαναδημοσιεύτηκε η φόρμα όσο ο γονέας τη συμπλήρωνε (27/11, σημείο ii): οι απαντήσεις ΔΕΝ χάνονται (το «times» μένει),
+     παίρνουμε τον νέο ορισμό, λέμε καθαρά τι έγινε και ο γονέας ξαναπατά «Υποβολή» — τώρα με τη νέα έκδοση. */
+  var MINIMA_NEA = 'Η φόρμα ενημερώθηκε. Οι απαντήσεις σας διατηρήθηκαν — ελέγξτε τες και πατήστε ξανά «Υποβολή».';
+  function neaEkdosi(j) {
+    function telos() { sel = F.selides.length - 1; zografise(MINIMA_NEA); window.scrollTo(0, 0); }
+    fetch(API + '?f=' + encodeURIComponent(F.slug) + '&orismos=1&' + PERIOXI).then(function (r) { return r.json(); })
+      .then(function (d) {
+        kratiseOra(d);
+        if (d && d.anoikti === false) return kleisto();
+        if (d && d.orismos && d.orismos.selides && d.ekdosi != null) { F.selides = d.orismos.selides; F.ekdosi = d.ekdosi; F.enimerosi = d.orismos.enimerosi; F.oroi = d.orismos.oroi; F.keimena = d.keimena; }
+        else if (j.ekdosi != null) F.ekdosi = j.ekdosi;
+        telos();
+      })
+      .catch(function () { if (j.ekdosi != null) F.ekdosi = j.ekdosi; telos(); });
+  }
+
+  /* (ε) + CDPS-76/6/16: Φόρμες v2 — δείχνουμε ΜΟΝΟ το παγωμένο κείμενο που ήρθε μέσα στο πακέτο του ορισμού (F.keimena),
+     με sha256 που ξαναϋπολόγισε η forms-define. Ο ορισμός κρατά μόνο κωδικούς (enimerosi, oroi)· ελεύθερο κείμενο ή κείμενο
+     με άλλον κωδικό δεν εμφανίζεται ποτέ. Χωρίς τα κείμενα που απαιτεί ο ορισμός, δεν υποβάλλεται. */
+  function v2() { return F.ekdosi != null || F.orismos === 2; }
+  function keimenoToy(kod) {
+    var k = F.keimena && F.keimena[kod === F.oroi ? 'oroi' : 'enimerosi'];
+    return k && k.kodikos === kod && typeof k.keimeno === 'string' && k.keimeno ? k.keimeno : null;
+  }
+  function katharaKeimena() { return !!F.enimerosi && !!keimenoToy(F.enimerosi) && (!F.oroi || !!keimenoToy(F.oroi)); }
+  function fortoseKeimeno(box) {
+    box.textContent = '';
+    if (!katharaKeimena()) {
+      box.appendChild(el('div', { cls: 'f-sfalma', role: 'alert', text: 'Δεν φορτώθηκε το κείμενο ενημέρωσης. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.' }));
+      return;
+    }
+    [F.enimerosi, F.oroi].forEach(function (kod) {
+      if (!kod) return;
+      keimenoToy(kod).split(/\n{2,}/).forEach(function (blk) {
+        blk = blk.replace(/^\s+|\s+$/g, ''); if (!blk) return;
+        if (/^#/.test(blk)) box.appendChild(el('h3', { text: blk.replace(/^#+\s*/, '') }));
+        else box.appendChild(el('p', { text: blk.replace(/^_(.*)_$/s, '$1') }));
+      });
+    });
+  }
+
   function steile(b) {
     if (stelnei) return;
+    if (v2() && !katharaKeimena()) return;
     stelnei = true; b.disabled = true; b.textContent = 'Αποστολή…';
     var ap = {}, hp = document.getElementById('istoselida');
     F.selides.forEach(function (s) { s.pedia.forEach(function (p) {
-      var v = String(times[p.key] == null ? '' : times[p.key]).trim(); if (v) ap[p.key] = v; }); });
+      var v = String(times[p.key] == null ? '' : times[p.key]).trim(); if (v) ap[p.key] = v;
+      if (p.epivevaiosi && times[p.key + '__2']) ap[p.key + '__2'] = String(times[p.key + '__2']).trim(); }); });
     fetch(API + '?' + PERIOXI, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ forma: F.slug, apantiseis: ap, istoselida: hp ? hp.value : '' }) })
+      body: JSON.stringify(Object.assign(F.ekdosi != null ? { forma: F.slug, ekdosi: F.ekdosi, apantiseis: ap, istoselida: hp ? hp.value : '' }
+        : { forma: F.slug, apantiseis: ap, istoselida: hp ? hp.value : '' }, ORA ? { ora: ORA } : {})) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         stelnei = false;
@@ -142,6 +202,7 @@
           root.appendChild(el('div', { cls: 'f-efxaristo', role: 'status', text: F.efxaristo || 'Σας ευχαριστούμε. Η υποβολή σας καταχωρίστηκε.' }));
           window.scrollTo(0, 0);
         } else if (x.j && x.j.kleisti) kleisto();
+        else if (x.j && x.j.nea_ekdosi) neaEkdosi(x.j);
         else zografise((x.j && x.j.error) || 'Η υποβολή δεν ολοκληρώθηκε. Δοκιμάστε ξανά σε λίγο.');
       })
       .catch(function () { stelnei = false; zografise('Δεν υπάρχει σύνδεση. Τα στοιχεία σας δεν χάθηκαν· δοκιμάστε ξανά.'); });
@@ -150,5 +211,5 @@
   zografise();
   /* Έκλεισε στο μεταξύ; Ρωτάμε τον σέρβερ (δεν στέλνεται κανένα στοιχείο). */
   fetch(API + '?f=' + encodeURIComponent(F.slug) + '&' + PERIOXI).then(function (r) { return r.json(); })
-    .then(function (j) { if (j && j.anoikti === false) kleisto(); }).catch(function () {});
+    .then(function (j) { kratiseOra(j); if (j && j.anoikti === false) kleisto(); }).catch(function () {});
 })();
