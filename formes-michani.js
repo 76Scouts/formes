@@ -68,8 +68,14 @@
         var inp2 = el('input', { id: id2, type: 'email', maxlength: p.max || 200, autocomplete: 'off' });
         inp2.value = times[k2] || '';
         inp2.addEventListener('input', function () { times[k2] = inp2.value; set(times[p.key]); });
+        /* 14/12 (Α.Σ. + CDPS-76/6/23 ΑΝΑΘΕΩΡΗΣΗ): το δεύτερο email ΠΛΗΚΤΡΟΛΟΓΕΙΤΑΙ — χωρίς επικόλληση, σύρσιμο ή αυτόματη
+           συμπλήρωση· αλλιώς ένα λάθος αντιγράφεται και στα δύο και το αντίγραφο της δήλωσης φεύγει σε λάθος διεύθυνση. */
+        ['paste', 'drop'].forEach(function (ev) { inp2.addEventListener(ev, function (e) { e.preventDefault(); }); });
+        inp2.setAttribute('autocomplete', 'off'); inp2.setAttribute('data-1p-ignore', ''); inp2.setAttribute('data-lpignore', 'true');
+        var hint2 = el('span', { id: id2 + '-hint', text: 'Γράψτε το ξανά με το χέρι (χωρίς επικόλληση), για να είμαστε σίγουροι ότι το αντίγραφο της δήλωσης θα φτάσει σε εσάς.' });
+        hint2.className = 'f-voithima'; inp2.setAttribute('aria-describedby', id2 + '-hint');
         box.appendChild(el('label', { for: id2, text: 'Ξαναγράψτε το email για επιβεβαίωση' + (p.ypoxreotiko ? ' *' : '') }));
-        box.appendChild(inp2);
+        box.appendChild(inp2); box.appendChild(hint2);
       }
     } else if (p.typos === 'keimeno_makry') {
       inp = el('textarea', { id: id, rows: 4, maxlength: p.max || 1000 });
