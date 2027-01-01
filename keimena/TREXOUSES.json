@@ -1,6 +1,6 @@
 {
   "_simeiosi": "Τρέχουσες εκδόσεις παγωμένων κειμένων (CDPS-76/6/16). Γράφει το CDPS· το ανεβάζει αυτούσιο το «e76 · Φόρμες & πληρωμές» στο formes/keimena/TREXOUSES.json. Καμία τιμή εδώ δεν είναι προσωπικό δεδομένο. Πεδίο «apo» = ημερομηνία ισχύος της τρέχουσας έκδοσης (ΕΕΕΕ-ΜΜ-ΗΗ, ώρα Κύπρου)· από αυτήν μετρούν οι προθεσμίες αλλαγής (π.χ. 7 ημέρες σε νέα Μ των όρων), όχι από το «_ekdosi_arxeiou».",
-  "_ekdosi_arxeiou": "2026-12-01",
+  "_ekdosi_arxeiou": "2026-12-31",
   "kodikoi": {
     "OROI-PLIROMIS": {
       "trexousa": "v2.0",
@@ -31,6 +31,66 @@
       "energo": true,
       "sha256": "ccdc0a5b50255295a502731f1e6daa6607ab37753dc59f5a31c71aa2836cf516",
       "apo": "2026-11-30"
+    },
+    "SYN-YGEIA-DRASI": {
+      "trexousa": "v1.1",
+      "apo": "2026-12-31",
+      "sha256": "a4a60f515d0abbe5cf492faa30b284bf8555956da5c4685ec9cd68e2d70dfd63",
+      "energo": true
+    },
+    "SYN-YGEIA-KOINOTITA": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-23",
+      "sha256": "94cd6b25d4b6418bcb42b4c47029a4c66d321539b2b872b4892e45b19aa64c06",
+      "energo": false
+    },
+    "SYN-YGEIA-KOINOTITA-MELOS": {
+      "trexousa": "v1.1",
+      "apo": "2026-12-31",
+      "sha256": "f4180778455e8c74bc17969efeb00658cdea77d51bdae02388f43a2461ebed31",
+      "energo": true
+    },
+    "SYN-YGEIA-16-GONEAS": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-23",
+      "sha256": "0682199253ae7f8bc68bc99bbbe4f2fa2cf235cbfc7762f544f54edabc084454",
+      "energo": true
+    },
+    "SYN-YGEIA-16-MELOS": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-23",
+      "sha256": "74c4ac17497d9434cd66c6dda6995302591e9a9acee920918794abb97356a78a",
+      "energo": true
+    },
+    "ENIM-drasi": {
+      "trexousa": "v1.1",
+      "apo": "2026-12-31",
+      "sha256": "76c0160ed994b4a0cc6ff481c0874b6f249823b586d48f1427d39ad57edd2f7a",
+      "energo": true
+    },
+    "ENIM-ekdilosi": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-23",
+      "sha256": "64b726c483e103669566d7c703b4ad43bbfd1cedc4c1cef76436e4e7ec3c2e12",
+      "energo": true
+    },
+    "ENIM-anamoni": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-23",
+      "sha256": "1e2e3c1435929a066bef3ed5121084bea1d80b07797a9a045b652037e0ec8b09",
+      "energo": true
+    },
+    "ENIM-paraggelia": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-31",
+      "sha256": "a27c1a6bb9b4e0fa83ea05d8a0541001042c8462339005cd54e709d4e8a4238b",
+      "energo": true
+    },
+    "ENIM-eisfora": {
+      "trexousa": "v1.0",
+      "apo": "2026-12-31",
+      "sha256": "653887306c40cea147848cff3fb4828559deb3d0bf99f251a9a8c305190f12db",
+      "energo": true
     }
   },
   "palies": {
@@ -38,6 +98,9 @@
     "ENIM-dora2026/v1.0": "4ceb811e7abc83f906134b4219014e344c05d1ff87cf137d7052e3ca79f12a96",
     "SYN-IATRIKA/v1.0": "58d8a9c0f5870028e1e6df5c24f140ef0144e9a6725ef5484ab7108666c3432d",
     "ENIM-secret-santa-2026/v1.0": "76bab9437ddd16fbd72fa1a70af8ed61393c7b4bb162409e1c3d9a3433ce8bea",
-    "ENIM-secret-santa-2026/v1.1": "9959f038bd2f90541c674a84417dc3ff026f1bdf9ed46dfd34890c9ac2a22511"
+    "ENIM-secret-santa-2026/v1.1": "9959f038bd2f90541c674a84417dc3ff026f1bdf9ed46dfd34890c9ac2a22511",
+    "SYN-YGEIA-DRASI/v1.0": "36da428accf13f6b06c8cbc0551023f9925bd2b144c0ba6b73a335cd13d7b43e",
+    "SYN-YGEIA-KOINOTITA-MELOS/v1.0": "e65881cc8636cbc50031ded4482416b576cef2aa96a34926d276b607e29273f3",
+    "ENIM-drasi/v1.0": "b78c118f2279fda896c06583e19e6254d7db5c988946bdd744539ae6adf7f215"
   }
 }
